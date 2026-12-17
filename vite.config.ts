@@ -6,6 +6,9 @@ import fs from 'fs'
 import path from 'path'
 
 // https://vite.dev/config/
+const key = path.resolve(__dirname, '.certs/key.pem')
+const cert = path.resolve(__dirname, '.certs/cert.pem')
+
 export default defineConfig({
   plugins: [
     react(),
@@ -38,10 +41,10 @@ export default defineConfig({
   base: "/",
 
   server: {
-    https: {
-      key: fs.readFileSync(path.resolve(__dirname, 'localhost+2-key.pem')),
-      cert: fs.readFileSync(path.resolve(__dirname, 'localhost+2.pem')),
-    },
+    https: fs.existsSync(key) && fs.existsSync(cert)
+      ? { key: fs.readFileSync(key), cert: fs.readFileSync(cert) }
+      : undefined,
+    strictPort: true,
     port: 5173,
   }//https
 })

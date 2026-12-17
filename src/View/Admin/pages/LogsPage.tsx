@@ -10,6 +10,7 @@ const LogsPage: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedLog, setSelectedLog] = useState<log | null>(null);
     const [logsData, setLogsData] = useState<log[]>([]);
+    const [failed, setFailed] = useState(false);
     const [loading, setLoading] = useState(true);
     const [lastUpdate, setLastUpdate] = useState<string>("");
     const [currentPage, setCurrentPage] = useState(1);
@@ -21,6 +22,7 @@ const LogsPage: React.FC = () => {
         const fetchData = async () => {
             setLoading(true);
             const logs = await getLogs(navigate);
+            setFailed(logs === null);
             if (logs) {
                 // Verileri tarihe göre sırala (en yeni üstte)
                 const sortedLogs = [...logs].sort((a, b) =>
@@ -153,6 +155,8 @@ const LogsPage: React.FC = () => {
 
         return pageNumbers;
     };
+
+    if (failed) return <p role="alert" className="p-6">Sistem kayıtları alınamadı. API adresini ve erişim iznini kontrol edin.</p>;
 
     return (
         <div className="min-h-screen bg-gray-50 p-4 md:p-6">
