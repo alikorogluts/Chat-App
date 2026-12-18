@@ -162,7 +162,6 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
 
 
     const updateOrDeleteMessage = (messageId: number, newText?: string) => {
-        console.log(localMessages);
         setLocalMessages((prev) =>
             newText === undefined
                 ? prev.filter((msg) => msg.id !== messageId) // Silme
@@ -240,7 +239,6 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
 
                 });
             }
-            console.log(localMessages);
 
 
 

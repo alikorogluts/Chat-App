@@ -38,8 +38,6 @@ export const useSignalR = (
 
         connection.on("ReceiveMessage", (message: Message) => {
             playNotificationSound("coming");
-            console.log("gelen mesaj");
-            console.log(message);
             onReceiveMessage(message);
         });
 

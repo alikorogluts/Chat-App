@@ -5,7 +5,7 @@ import { handleLogout } from '../../../../utils/handleLogout';
 import type { log, Logs } from '../../type/LogsTypes';
 
 export default async function getLogs(navigate: NavigateFunction): Promise<log[] | null> {
-    const route = import.meta.env.VITE_ADMIN_LOGS_PATH || 'api/Admin/GetLogs';
+    const route = import.meta.env.VITE_ADMIN_LOGS_PATH || 'api/Admin/GetAllLogs';
     if (!/^[/]?[a-zA-Z0-9_-]+(?:[/][a-zA-Z0-9_-]+)*$/.test(route)) return null;
     try {
         const { data } = await api.get<Logs | log[]>(route);

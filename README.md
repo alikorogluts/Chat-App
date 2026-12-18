@@ -1,22 +1,46 @@
-# Fast Chat
+# Fast Chat · Web
 
-React and TypeScript client for a real-time messaging service. [API calls](src/services) handle requests, [SignalR code](src/signalR) handles live events and [Vite](vite.config.ts) configures HTTPS and the PWA manifest.
+[![Build](https://github.com/alikorogluts/Chat-App/actions/workflows/build.yml/badge.svg)](https://github.com/alikorogluts/Chat-App/actions/workflows/build.yml)
 
-## Local setup
+A React and TypeScript messenger with live conversations, attachments and a moderation dashboard. This repository contains the web client. Its companion service is [Fast Chat API](https://github.com/alikorogluts/fast-chat-api) (private, access required).
 
-1. Install Node.js 22.12 or newer. This repository contains the client. Run a compatible API and SignalR backend separately.
-2. Check [the API base address](src/connection.tsx) and the hub configuration. The local API defaults to `https://localhost:7223/`.
-3. For HTTPS, place a fresh localhost certificate and private key in `.certs/cert.pem` and `.certs/key.pem`. Both are ignored. Without the pair Vite uses local HTTP. Use the URL printed by Vite.
+| Explore | What happens |
+| --- | --- |
+| [Account requests](src/services) | Sign in with a secure cookie, verify email and reset a password |
+| [Messenger](src/View/MessengerScreens) | Open the inbox, send attachments and edit or delete messages |
+| [SignalR connection](src/signalR/chatSignalIR.tsx) | Receive new messages, edits and deletions across signed-in devices |
+| [Admin panel](src/View/Admin) | Review users, complaints, backgrounds and activity |
+
+## How a message arrives
+
+```mermaid
+sequenceDiagram
+    participant A as Sender
+    participant API as Fast Chat API
+    participant DB as SQL Server
+    participant B as Recipient
+    B->>API: Connect to /chatHub with session cookie
+    A->>API: POST /api/Message/SendMessageWithFile
+    API->>DB: Save message
+    API-->>B: ReceiveMessage
+    API-->>A: Saved message
+```
+
+## Run locally
+
+1. Start Fast Chat API at `https://localhost:7223`. The [Axios client](src/connection.tsx) and SignalR share the same origin.
+2. Use Node.js 22.12 or newer. For cookie-based login, place a trusted localhost certificate in `.certs/cert.pem` and its matching private key in `.certs/key.pem`. Keep both local. Vite falls back to HTTP without them, which is suitable for UI work only.
+3. Run the following commands and open `https://localhost:5173`. If Vite selects another port, align the backend CORS origin.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the printed address. With two test accounts, send a message in one browser session and verify that the other receives it without a refresh. If login works but messages stall, check the SignalR connection separately.
+To check live delivery, sign in with two test accounts in separate browser profiles. Send a message, edit it, then delete it. Each change should appear in the other profile without reloading.
 
-The admin log view expects `api/Admin/GetLogs` relative to the configured API. Set `VITE_ADMIN_LOGS_PATH` to the matching relative path if your server uses another route.
+## Integration notes
 
-## Checks
-
-Run `npm run lint` for ESLint and `npm run build` for TypeScript and Vite. The postbuild step copies the entry page to `dist/404.html` for static hosting.
+- Password resets submit the email, verification code and a new password of 10–128 characters. The server never needs to send the password by email.
+- The log viewer requests `api/Admin/GetAllLogs`. Use `VITE_ADMIN_LOGS_PATH` only for a different relative path. Browser environment variables are public.
+- Run `npm run lint` for ESLint and `npm run build` for TypeScript and Vite. The postbuild step copies the entry page to `dist/404.html` for static hosting.

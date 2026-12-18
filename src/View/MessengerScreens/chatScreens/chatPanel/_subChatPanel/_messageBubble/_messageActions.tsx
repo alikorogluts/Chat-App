@@ -47,7 +47,6 @@ function MessageActions({
     const handleDelete = async () => {
         try {
             const result = await deleteMessage(messageId, navigate);
-            console.log(result);
             if (result?.success) {
                 updateOrDeleteMessage(messageId);
                 toast.success(result.message || "Mesaj başarıyla silindi");

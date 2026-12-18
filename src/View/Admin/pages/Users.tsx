@@ -26,8 +26,7 @@ const Users: React.FC = () => {
             if (result && result.users) {
                 setUsers(result.users);
             }
-        } catch (error) {
-            console.log(error);
+        } catch {
         }
         setLoading(false);
     };
@@ -44,8 +43,7 @@ const Users: React.FC = () => {
                     )
                 );
             }
-        } catch (error) {
-            console.log(error);
+        } catch {
         }
     };
 
@@ -61,8 +59,7 @@ const Users: React.FC = () => {
                     )
                 );
             }
-        } catch (error) {
-            console.log(error);
+        } catch {
         }
     };
 
