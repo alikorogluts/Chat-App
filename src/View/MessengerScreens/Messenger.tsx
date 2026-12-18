@@ -36,11 +36,12 @@ import { AccountDialog } from "./inboxScreens/accountDialog/AccountDialog";
 import sendMail from "../../services/sendMail";
 import changePassword from "../../services/changePassword";
 import toast from "react-hot-toast";
+import { getCurrentUser } from "../../utils/getLocalUser";
 import ComputerIcon from '@mui/icons-material/Computer';
 
 
 interface MessengerProps {
-    onLogout: (setUser: React.Dispatch<React.SetStateAction<any>>, navigate: NavigateFunction) => void;
+    onLogout: (navigate: NavigateFunction) => void | Promise<void>;
     isAdmin: boolean
 
 }
@@ -117,8 +118,8 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
     const [accountDialogOpen, setAccountDialogOpen] = useState(false);
 
     const openAccountDialog = () => setAccountDialogOpen(true);
-    const closeAccountDialog = () => setAccountDialogOpen(false); const savedUser = localStorage.getItem("user") || sessionStorage.getItem("user");
-    const currentUser = savedUser ? JSON.parse(savedUser) : null;
+    const closeAccountDialog = () => setAccountDialogOpen(false);
+    const currentUser = getCurrentUser();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -157,7 +158,7 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
 
     const handleSecureLogout = () => {
         closeAccountDialog();
-        onLogout(currentUser, navigate);
+        void onLogout(navigate);
     };
 
 
@@ -172,6 +173,9 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
     };
 
     // localStorage
+
+    const { messages, fetchMessages } = getMessages(navigate);
+    const [localMessages, setLocalMessages] = useState<Message[]>(messages);
 
     useSignalR(currentUser?.id?.toString() || "", (message) => {
 
@@ -189,7 +193,7 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
                     : "",
             senderName: message.senderName,
             fileName: message.fileUrl?.split("/").pop() || "", // daha önce message.text olabilir diye kontrol vardı, artık sabit
-            timestamp: message.timestamp ?? new Date().toISOString(),
+            timestamp: (message as Message & { sendTime?: string }).sendTime ?? message.timestamp ?? new Date().toISOString(),
             isRead: message.isRead ?? false,
         };
 
@@ -200,7 +204,7 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
             (fixedMessage.senderId === selectedUser.id ||
                 fixedMessage.receiverId === selectedUser.id)
         ) {
-            setLocalMessages((prev) => [...prev, fixedMessage]);
+            setLocalMessages((prev) => prev.some(msg => msg.id === fixedMessage.id) ? prev : [...prev, fixedMessage]);
         }
 
         const contactId =
@@ -245,9 +249,10 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
 
             return updated;
         });
-    }, setInboxItems, navigate, updateOrDeleteMessage);
-    const { messages, fetchMessages } = getMessages(navigate);
-    const [localMessages, setLocalMessages] = useState<Message[]>(messages);
+    }, updateOrDeleteMessage, () => {
+        void fetchInbox(navigate).then(setInboxItems);
+        if (selectedUser) void fetchMessages(selectedUser.id);
+    });
 
 
     const toggleDarkMode = () => {
@@ -317,10 +322,8 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
 
 
     const handleSendMessage = async (content: string, file?: File | null) => {
+        if (!currentUser?.id || !selectedUser?.id) return;
         setIsSubmitting(true);
-        if (!currentUser?.id || !selectedUser?.id) {
-            return;
-        }
 
         try {
             const newMessage = await sendMessageApi(
@@ -339,11 +342,7 @@ export function Messenger({ onLogout, isAdmin }: MessengerProps) {
                     senderId: newMessage.senderId,
                     receiverId: newMessage.receiverId,
                     text: newMessage.text,
-                    timestamp: (() => {
-                        const now = new Date();
-                        now.setHours(now.getHours() - 3);
-                        return now.toISOString();
-                    })(),
+                    timestamp: newMessage.sendTime ?? new Date().toISOString(),
                     isRead: newMessage.isRead,
                     fileName: newMessage.fileName,
                     fileUrl: newMessage.fileUrl

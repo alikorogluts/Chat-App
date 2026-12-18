@@ -37,7 +37,7 @@ npm ci
 npm run dev
 ```
 
-To check live delivery, sign in with two test accounts in separate browser profiles. Send a message, edit it, then delete it. Each change should appear in the other profile without reloading.
+To check live delivery, sign in with two test accounts in separate browser profiles. Send a message, edit it, then delete it. Each change should appear in the other profile without reloading. The client keeps one SignalR connection per signed-in user, retries interrupted connections and reloads the inbox and open conversation after reconnecting. The archived video-call component is a UI prototype, not WebRTC calling support.
 
 ## Integration notes
 

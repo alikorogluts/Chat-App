@@ -8,7 +8,6 @@ export async function handleLogout(
     navigate?: (path: string) => void
 ) {
     const result = await logoutUser();
-    debugger;
 
     if (result.success === false) {
         toast.error("Çıkış sırasında hata: " + result.message);
