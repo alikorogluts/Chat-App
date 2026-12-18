@@ -3,6 +3,7 @@ import api from "../connection";
 type resetPasswordRequest = {
     email: string;
     code: string;
+    newPassword: string;
 };
 
 type resetPasswordResponse = {
@@ -12,11 +13,13 @@ type resetPasswordResponse = {
 
 const resetPassword = async (
     email: string,
-    code: string
+    code: string,
+    newPassword: string
 ): Promise<resetPasswordResponse> => {
     const requestBody: resetPasswordRequest = {
         email,
-        code
+        code,
+        newPassword
     };
 
     const response = await api.put<resetPasswordResponse>(

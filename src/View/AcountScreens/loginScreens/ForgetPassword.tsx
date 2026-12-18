@@ -45,6 +45,7 @@ const GradientButton = styled(ActionButton)(({ theme }) => ({
 
 const ForgotPassword: React.FC = () => {
     const [open, setOpen] = useState(false);
+    const [newPassword, setNewPassword] = useState('');
     const [email, setEmail] = useState('');
     const [code, setCode] = useState<string[]>(Array(6).fill(''));
     const [step, setStep] = useState(1);
@@ -115,6 +116,10 @@ const ForgotPassword: React.FC = () => {
 
 
     const handleVerifyCode = async () => {
+        if (newPassword.length < 10 || newPassword.length > 128) {
+            setError('Yeni şifre 10 ile 128 karakter arasında olmalı.');
+            return;
+        }
         const joinedCode = code.join('');
         if (joinedCode.length !== 6) {
             setError('Lütfen 6 haneli kodu girin');
@@ -126,10 +131,11 @@ const ForgotPassword: React.FC = () => {
         setSuccessMessage('');
 
         try {
-            const result = await resetPassword(email, joinedCode);
+            const result = await resetPassword(email, joinedCode, newPassword);
 
             if (result.success) {
                 setSuccessMessage(result.message || 'Şifreniz başarıyla sıfırlandı.');
+                setNewPassword('');
                 setStep(3);
             } else {
                 setError(result.message || result.message);
@@ -184,6 +190,7 @@ const ForgotPassword: React.FC = () => {
         setTimeout(() => {
             setStep(1);
             setEmail('');
+            setNewPassword('');
             setCode(Array(6).fill(''));
             setError('');
             setResendTime(0);
@@ -309,6 +316,13 @@ const ForgotPassword: React.FC = () => {
 
                         {step === 2 && (
                             <>
+                                <TextField
+                                    fullWidth required type="password" autoComplete="new-password"
+                                    label="Yeni şifre" helperText="10–128 karakter"
+                                    value={newPassword} disabled={loading}
+                                    onChange={event => setNewPassword(event.target.value)}
+                                    sx={{ mb: 2 }}
+                                />
                                 <VerificationCodeStep
                                     email={email}
                                     code={code}
@@ -331,7 +345,7 @@ const ForgotPassword: React.FC = () => {
                                     Şifreniz Sıfırlandı!
                                 </Typography>
                                 <Typography variant="body1" color="textSecondary">
-                                    Yeni şifreniz e-posta adresinize gönderildi. Giriş yapmak için kullanabilirsiniz.
+                                    Yeni şifrenizle giriş yapabilirsiniz.
                                 </Typography>
                             </Box>
                         )}
@@ -385,7 +399,7 @@ const ForgotPassword: React.FC = () => {
                                 ) : step === 1 ? (
                                     'Kodu Gönder'
                                 ) : (
-                                    'Doğrula'
+                                    'Şifreyi güncelle'
                                 )}
                             </GradientButton>
                         )}
