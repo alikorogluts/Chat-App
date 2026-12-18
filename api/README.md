@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/alikorogluts/Chat-App/actions/workflows/build.yml/badge.svg)](https://github.com/alikorogluts/Chat-App/actions/workflows/build.yml)
 
-ASP.NET Core backend for the [Fast Chat React client](https://github.com/alikorogluts/Chat-App). HTTP endpoints persist conversations to SQL Server. SignalR delivers events to the recipient’s authenticated devices.
+ASP.NET Core 10 backend for the [Fast Chat React client](../README.md), maintained in the same repository. HTTP endpoints persist conversations to SQL Server. SignalR delivers events to the recipient’s authenticated devices.
 
 [Account endpoints](chatApi/Controllers/AccountController.cs) · [Messaging](chatApi/Controllers/MessageController.cs) · [Moderation](chatApi/Controllers/AdminController.cs) · [React integration](https://github.com/alikorogluts/Chat-App#integration-notes)
 
@@ -15,9 +15,9 @@ ASP.NET Core backend for the [Fast Chat React client](https://github.com/alikoro
 | Live events | `/chatHub` | SignalR uses the same origin and cookie as the HTTP client |
 | Moderation logs | `GET /api/Admin/GetAllLogs` | The admin dashboard accepts optional date filters |
 
-## Quick checks
+## Build and regression tests
 
-With the .NET 10 SDK installed, run these commands from the api/ directory. The checks use an in-memory database and do not send email.
+With the .NET 10 SDK installed, run these commands from the `api/` directory. The checks use an in-memory database and do not send email.
 
 ```sh
 dotnet build chatApi.sln -c Release
@@ -28,7 +28,7 @@ The [checks](checks/Program.cs) cover unauthorized message changes, the hub auth
 
 ## Local development
 
-Run the commands from the api/ directory.
+Run the commands from the `api/` directory.
 
 Use SQL Server, the EF Core 10 CLI and a trusted ASP.NET Core development certificate. Set the following variables in the same shell. Keep the signing key stable between runs if existing sessions should remain valid.
 
