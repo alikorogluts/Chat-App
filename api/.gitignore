@@ -1,0 +1,17 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+*.user
+*.suo
+.env*
+appsettings.*.json
+Logs/
+wwwroot/uploads/
+Attachments/
+*.pfx
+*.pem
+*.key
+*.db
+*.bak
+.DS_Store

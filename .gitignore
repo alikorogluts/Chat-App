@@ -26,3 +26,8 @@ dist-ssr
 # Local TLS material
 .certs/
 *.pem
+
+.vs/
+.env*
+*.pfx
+*.key
