@@ -2,7 +2,20 @@
 
 [![Build](https://github.com/alikorogluts/Chat-App/actions/workflows/build.yml/badge.svg)](https://github.com/alikorogluts/Chat-App/actions/workflows/build.yml)
 
-A React and TypeScript messenger with live conversations, attachments and a moderation dashboard. This public repository includes both the React web client and the [ASP.NET Core API](api/README.md), with SQL Server and SignalR.
+Full-stack real-time messaging application built with React, TypeScript, ASP.NET Core, SignalR and SQL Server. The browser client and server are maintained together in this public repository.
+
+## Features
+
+- Email verification, account registration, sign-in and password recovery.
+- Live conversations with message editing, deletion and attachment sharing.
+- Inbox refresh and connection recovery after a network interruption.
+- Role-based moderation, complaints and activity logs.
+
+## Technology stack
+
+| Client | Server | Data and transport |
+| --- | --- | --- |
+| React, TypeScript, Vite | ASP.NET Core 10, EF Core | SQL Server, SignalR, HTTP/JSON |
 
 | Explore | What happens |
 | --- | --- |
@@ -47,8 +60,24 @@ To check live delivery, sign in with two test accounts in separate browser profi
 
 ## Repository structure
 
-- src/ — React/TypeScript client.
-- [api/](api/) — ASP.NET Core API, EF Core migrations, SignalR and regression checks.
-- [api/checks/](api/checks/) — backend regression checks.
+| Directory | Purpose |
+| --- | --- |
+| [src/](src/) | React screens, API requests and SignalR client |
+| [api/chatApi/](api/chatApi/) | ASP.NET Core controllers, services, models and migrations |
+| [api/checks/](api/checks/) | Backend regression checks |
+| [.github/workflows/](.github/workflows/) | Automated frontend and backend builds |
+
+## Verification
+
+Run the checks from the repository root:
+
+```sh
+npm ci
+npm run build
+dotnet build api/chatApi.sln -c Release
+dotnet run --project api/checks -c Release
+```
+
+These checks validate compilation and selected backend rules, not a live database, SMTP mailbox or two-browser session. Before deployment, review the [server security and operational boundaries](api/README.md#boundaries).
 
 The API and web client build in the same GitHub Actions workflow. The API is published as a clean source snapshot, rather than importing the private repository history.
